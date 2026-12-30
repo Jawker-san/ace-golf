@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ONE SHOT ACE｜3ライフ制ホールインワン・スコアアタック｜Jawker-san Games</title>
-<meta name="description" content="指で引っ張ってグリーン＆ホールインワンを狙う3ライフ制ナイトゴルフ・スコアアタック｜Jawker-san Games">
+<title>ONE SHOT ACE｜ホールインワン回数チャレンジ｜Jawker-san Games</title>
+<meta name="description" content="3回ミスするまでに何回ホールインワンを決められるか競うナイトゴルフゲーム｜Jawker-san Games">
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5353363000797188"
      crossorigin="anonymous"></script>
@@ -74,19 +74,6 @@
     z-index: 100;
   }
 
-  .ad-placeholder {
-    width: 320px;
-    height: 50px;
-    border: 1px dashed rgba(148, 163, 184, 0.25);
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    color: var(--text-muted);
-    letter-spacing: 0.05em;
-  }
-
   /* フラッシュ演出 */
   .screen-flash {
     position: absolute;
@@ -112,7 +99,7 @@
   }
 
   /* =========================================================
-     上部HUD（ステージ・ライフ・風・スコア）
+     上部HUD（ステージ・ライフ・風・カップイン回数）
      ========================================================= */
   .hud-bar {
     flex-shrink: 0;
@@ -131,28 +118,12 @@
     flex-direction: column;
     gap: 2px;
   }
-  .stage-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
   .hole-tag {
     font-size: 12px;
     font-weight: 900;
-    color: var(--gold);
+    color: var(--cyan);
     letter-spacing: 0.05em;
   }
-  .combo-pill {
-    font-size: 10px;
-    font-weight: 800;
-    color: #04100c;
-    background: linear-gradient(90deg, #fde047, #34d399);
-    padding: 1px 6px;
-    border-radius: 999px;
-    display: none;
-  }
-  .combo-pill.show { display: inline-block; }
-
   .lives-row {
     font-size: 13px;
     letter-spacing: 2px;
@@ -207,9 +178,9 @@
     font-weight: 700;
   }
   .score-num {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 900;
-    color: var(--text-main);
+    color: var(--gold);
     font-variant-numeric: tabular-nums;
   }
   .icon-btn {
@@ -520,7 +491,7 @@
     color: var(--text-main);
   }
   .hole-card-pts {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 900;
     color: var(--emerald);
   }
@@ -529,7 +500,7 @@
     letter-spacing: 3px;
   }
 
-  /* ゲームオーバー（最終スコア）画面 */
+  /* ゲームオーバー画面 */
   .final-wrap {
     display: flex;
     flex-direction: column;
@@ -563,8 +534,14 @@
     font-weight: 900;
     color: var(--text-main);
   }
+  .final-score-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: -6px;
+  }
   .final-score-big {
-    font-size: 44px;
+    font-size: 48px;
     font-weight: 900;
     color: var(--gold);
     line-height: 1.05;
@@ -618,7 +595,6 @@
 <div id="app">
   <!-- =========================================================
        最上部 広告バナー固定枠（高さ60px・誤タップ防止配置）
-       ※AdSenseや別の忍者AdMax枠に変える場合はこの中身を差し替えてください
        ========================================================= -->
   <div id="ad-banner-slot">
     <!-- admax -->
@@ -633,10 +609,7 @@
   <!-- 上部HUD -->
   <header class="hud-bar">
     <div class="hud-left">
-      <div class="stage-row">
-        <div class="hole-tag" id="hud-stage">STAGE 1</div>
-        <div class="combo-pill" id="hud-combo">×1.2</div>
-      </div>
+      <div class="hole-tag" id="hud-stage">STAGE 1</div>
       <div class="lives-row" id="hud-lives">❤️❤️❤️</div>
     </div>
 
@@ -650,8 +623,8 @@
 
     <div class="hud-right">
       <div class="score-box">
-        <div class="score-lbl" id="hud-best-lbl">BEST 0</div>
-        <div class="score-num" id="hud-score">0</div>
+        <div class="score-lbl" id="hud-best-lbl">BEST 0回</div>
+        <div class="score-num" id="hud-score">⛳ 0回</div>
       </div>
       <button class="icon-btn" id="btn-mute" type="button" aria-label="サウンド切替">🔊</button>
     </div>
@@ -662,7 +635,7 @@
     <canvas id="golf-canvas"></canvas>
     <div class="shot-banner" id="shot-banner">
       <div class="shot-banner-main" id="shot-banner-main">HOLE IN ONE!!</div>
-      <div class="shot-banner-sub" id="shot-banner-sub">+2,000 pt</div>
+      <div class="shot-banner-sub" id="shot-banner-sub">カップイン +1回</div>
     </div>
   </div>
 
@@ -671,7 +644,7 @@
     <div class="club-switch">
       <button class="club-btn active" id="club-iron" type="button">
         <span class="club-name">🏌️ IRON（標準）</span>
-        <span class="club-desc">伸びて転がる</span>
+        <span class="club-desc">手前から転がす</span>
       </button>
       <button class="club-btn" id="club-wedge" type="button">
         <span class="club-name">🎯 WEDGE（止め）</span>
@@ -687,10 +660,10 @@
   <!-- ステージ結果オーバーレイ -->
   <div id="hole-overlay" class="hidden">
     <div class="hole-card" id="hole-card">
-      <div class="hole-card-badge" id="hc-badge">STAGE 1 CLEAR</div>
-      <div class="hole-card-title" id="hc-title">NICE ON!</div>
+      <div class="hole-card-badge" id="hc-badge">STAGE 1</div>
+      <div class="hole-card-title" id="hc-title">GREEN ON!</div>
       <div class="hole-card-dist" id="hc-dist">ピンまで 0.52m</div>
-      <div class="hole-card-pts" id="hc-pts">+1,180 pt</div>
+      <div class="hole-card-pts" id="hc-pts">現在：0回</div>
       <div class="hole-card-life" id="hc-life">❤️❤️❤️</div>
       <button class="primary-btn" id="btn-next-hole" type="button">次のステージへ →</button>
     </div>
@@ -705,22 +678,23 @@
 
       <div>
         <h1 class="hero-title">ONE SHOT ACE</h1>
-        <p class="hero-sub">3ライフ制・エンドレス・スコアアタック</p>
+        <p class="hero-sub">ライフ3つで何回カップに入れられるか</p>
       </div>
 
       <div class="rule-card">
-        <div><strong>🎯 操作：</strong>画面のどこでも<strong>下に引っ張って離す</strong>だけ！予測ガイドを見て狙い撃て。</div>
-        <div><strong>❤️ 3回ミスで終了：</strong><strong>グリーンオン</strong>で成功＆スコア加算！連続成功でスコア倍率アップ。</div>
-        <div><strong>⛳ エース大逆転：</strong><strong>ホールインワン</strong>なら超高得点＋<strong>ライフが1回復（最大3）</strong>！</div>
+        <div><strong>⛳ スコア＝入った回数：</strong>カップイン（ホールインワン）するたびに <strong>+1回</strong>！</div>
+        <div><strong>🟢 グリーンオンで続行：</strong>グリーンに乗ればセーフ（ライフ減らず次ステージへ）。</div>
+        <div><strong>❤️ ライフは回復なし3回：</strong>グリーンを外すとライフ <strong>-1</strong>。3回失敗で終了！</div>
+        <div><strong>🌬️ 実力勝負：</strong>方向ガイドと風・芝目を読んで、手前から転がして沈めろ。</div>
       </div>
 
       <div class="best-row">
         <div class="best-cell">
-          <div class="best-lbl">自己ベスト SCORE</div>
-          <div class="best-val" id="start-best-score">0</div>
+          <div class="best-lbl">自己ベスト記録</div>
+          <div class="best-val" id="start-best-aces">0 回</div>
         </div>
         <div class="best-cell">
-          <div class="best-lbl">通算 HOLE IN ONE</div>
+          <div class="best-lbl">通算カップイン</div>
           <div class="best-val" id="start-total-aces">0 回</div>
         </div>
       </div>
@@ -735,7 +709,8 @@
       <div class="new-record-pill" id="new-record-pill">🎉 NEW RECORD!!</div>
       <div class="rank-badge" id="final-top-pct">上位 15.0%</div>
       <div class="final-rank-title" id="final-rank-title">ACE CHALLENGER</div>
-      <div class="final-score-big" id="final-score">12,450</div>
+      <div class="final-score-label">カップイン回数（ポイント）</div>
+      <div class="final-score-big" id="final-score">3 回</div>
 
       <div class="final-stats">
         <div class="f-stat">
@@ -743,12 +718,12 @@
           <div class="f-stat-val" id="f-stage">STAGE 12</div>
         </div>
         <div class="f-stat">
-          <div class="f-stat-lbl">HOLE IN ONE</div>
-          <div class="f-stat-val" id="f-aces">2回</div>
+          <div class="f-stat-lbl">グリーンオン率</div>
+          <div class="f-stat-val" id="f-green-rate">75%</div>
         </div>
         <div class="f-stat">
-          <div class="f-stat-lbl">最大コンボ</div>
-          <div class="f-stat-val" id="f-combo">8連続</div>
+          <div class="f-stat-lbl">ダイレクトエース</div>
+          <div class="f-stat-val" id="f-direct">0回</div>
         </div>
         <div class="f-stat">
           <div class="f-stat-lbl">ベストニアピン</div>
@@ -757,7 +732,7 @@
       </div>
 
       <div class="final-actions">
-        <button class="x-btn" id="btn-share-x" type="button">𝕏 スコアをポスト</button>
+        <button class="x-btn" id="btn-share-x" type="button">𝕏 記録をポスト</button>
         <button class="retry-btn" id="btn-replay" type="button">もう1回プレイ</button>
       </div>
     </div>
@@ -768,8 +743,8 @@
 /* =========================================================================
    安全なストレージ（localStorage try/catch + メモリフォールバック）
    ========================================================================= */
-const STORAGE_KEY = "jawker_oneshot_ace_endless_v1";
-let memSave = { bestScore: 0, totalAces: 0 };
+const STORAGE_KEY = "jawker_oneshot_ace_count_v1";
+let memSave = { bestAces: 0, totalAces: 0 };
 
 function loadSave() {
   try {
@@ -777,7 +752,7 @@ function loadSave() {
     if (!raw) return { ...memSave };
     const p = JSON.parse(raw);
     memSave = {
-      bestScore: typeof p.bestScore === "number" ? p.bestScore : 0,
+      bestAces: typeof p.bestAces === "number" ? p.bestAces : 0,
       totalAces: typeof p.totalAces === "number" ? p.totalAces : 0
     };
     return { ...memSave };
@@ -867,6 +842,16 @@ function playSound(type) {
       osc.connect(gain); gain.connect(ctx.destination);
       osc.start(now + i * 0.055); osc.stop(now + i * 0.055 + 0.24);
     });
+  } else if (type === "lipout") {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.14);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.15);
   } else if (type === "cup") {
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
       const osc = ctx.createOscillator();
@@ -882,52 +867,45 @@ function playSound(type) {
 }
 
 /* =========================================================================
-   エンドレス・ステージジェネレーター（やさしめスタート→徐々にやりごたえ）
+   エンドレス・ステージジェネレーター
    ========================================================================= */
 const WORLD_W = 360;
 const WORLD_H = 560;
-const CUP_R = 13.0;   // 狙いやすい大きめカップ
+const CUP_R = 10.5;   // 絶妙なカップサイズ
 const BALL_R = 5.5;
 const MAX_LIVES = 3;
 
 function generateStage(stageNum) {
-  // 難易度係数（0.0 〜 1.0 で緩やかに上昇）
   const diff = Math.min(1, (stageNum - 1) / 14);
 
   const teeX = 180 + (stageNum >= 4 ? (Math.random() - 0.5) * 60 : 0);
   const teeY = 498;
 
-  // 序盤は大きめグリーンで気持ちよく乗る
-  const rx = Math.round(108 - diff * 34); // 108 → 74
-  const ry = Math.round(90 - diff * 26);  // 90 → 64
+  const rx = Math.round(104 - diff * 32); // 104 → 72
+  const ry = Math.round(86 - diff * 24);  // 86 → 62
   const gx = Math.round(180 + (stageNum >= 2 ? (Math.random() - 0.5) * (80 * diff + 24) : 0));
-  const gy = Math.round(170 - diff * 36 + (Math.random() - 0.5) * 26);
+  const gy = Math.round(168 - diff * 36 + (Math.random() - 0.5) * 26);
 
-  // カップはグリーンの内側に配置
   const cupX = Math.round(gx + (Math.random() - 0.5) * rx * 0.72);
   const cupY = Math.round(gy + (Math.random() - 0.5) * ry * 0.65);
 
-  // 風（ステージ1〜2は超微風、徐々に増加しても最大4.5m/sまで）
-  const minW = stageNum <= 2 ? 0.0 : 0.6 + diff * 1.4;
-  const maxW = stageNum <= 2 ? 0.8 : 1.6 + diff * 3.0;
+  const minW = stageNum <= 2 ? 0.2 : 0.8 + diff * 1.6;
+  const maxW = stageNum <= 2 ? 1.2 : 2.0 + diff * 3.2;
   const windSpeed = +(minW + Math.random() * (maxW - minW)).toFixed(1);
   const windAngle = Math.random() * Math.PI * 2;
 
-  // 傾斜（ステージ3からゆるやかに登場）
   let slopeX = 0, slopeY = 0;
   if (stageNum >= 3) {
-    const sMag = (0.008 + diff * 0.024) * (Math.random() > 0.25 ? 1 : 0);
+    const sMag = (0.01 + diff * 0.026) * (Math.random() > 0.22 ? 1 : 0);
     const sAng = Math.random() * Math.PI * 2;
     slopeX = Math.cos(sAng) * sMag;
     slopeY = Math.sin(sAng) * sMag;
   }
 
-  // ハザード生成
   const bunkers = [];
   const waters = [];
   const walls = [];
 
-  // バンカー（ステージ2から）
   if (stageNum >= 2) {
     const side = Math.random() > 0.5 ? 1 : -1;
     bunkers.push({
@@ -944,7 +922,6 @@ function generateStage(stageNum) {
     });
   }
 
-  // 池（ステージ5から登場、ステージ8以降で時々浮島）
   if (stageNum >= 8 && stageNum % 4 === 0) {
     waters.push({ x: gx, y: gy, rx: rx + 62, ry: ry + 42, isIslandWrap: true });
   } else if (stageNum >= 5 && Math.random() > 0.35) {
@@ -956,7 +933,6 @@ function generateStage(stageNum) {
     });
   }
 
-  // 岩壁（ステージ7以降で時々登場）
   if (stageNum >= 7 && stageNum % 3 === 1) {
     walls.push({
       x: Math.max(40, Math.min(WORLD_W - 140, gx - 50 + (Math.random() - 0.5) * 60)),
@@ -994,12 +970,12 @@ let game = {
   stageNum: 1,
   stage: null,
   lives: MAX_LIVES,
-  combo: 0,
-  maxCombo: 0,
   club: "iron",
   phase: "aim",
-  totalScore: 0,
-  aces: 0,
+  aces: 0,           // ★スコア＝カップに入った回数！
+  directAces: 0,
+  greenHits: 0,
+  shotsTaken: 0,
   bestDistM: Infinity,
 
   ball: { x: 180, y: 498, z: 0, vx: 0, vy: 0, vz: 0, bounces: 0, wallHit: false, trail: [] },
@@ -1011,7 +987,6 @@ let game = {
 
 const el = {
   hudStage: document.getElementById("hud-stage"),
-  hudCombo: document.getElementById("hud-combo"),
   hudLives: document.getElementById("hud-lives"),
   hudWindArrow: document.getElementById("hud-wind-arrow"),
   hudWindVal: document.getElementById("hud-wind-val"),
@@ -1028,7 +1003,7 @@ const el = {
   missFlash: document.getElementById("miss-flash"),
 
   startModal: document.getElementById("start-modal"),
-  startBestScore: document.getElementById("start-best-score"),
+  startBestAces: document.getElementById("start-best-aces"),
   startTotalAces: document.getElementById("start-total-aces"),
 
   holeOverlay: document.getElementById("hole-overlay"),
@@ -1046,8 +1021,8 @@ const el = {
   finalRankTitle: document.getElementById("final-rank-title"),
   finalScore: document.getElementById("final-score"),
   fStage: document.getElementById("f-stage"),
-  fAces: document.getElementById("f-aces"),
-  fCombo: document.getElementById("f-combo"),
+  fGreenRate: document.getElementById("f-green-rate"),
+  fDirect: document.getElementById("f-direct"),
   fBestDist: document.getElementById("f-best-dist")
 };
 
@@ -1078,27 +1053,14 @@ function renderLivesStr(n) {
   return "❤️".repeat(Math.max(0, n)) + "🖤".repeat(Math.max(0, MAX_LIVES - n));
 }
 
-function getComboMult() {
-  if (game.combo <= 1) return 1.0;
-  return +(Math.min(2.5, 1 + (game.combo - 1) * 0.15)).toFixed(2);
-}
-
 function updateHud() {
   const st = game.stage;
   el.hudStage.textContent = `STAGE ${game.stageNum}`;
   el.hudLives.textContent = renderLivesStr(game.lives);
-  const mult = getComboMult();
-  if (game.combo >= 2) {
-    el.hudCombo.textContent = `${game.combo}連続 ×${mult}`;
-    el.hudCombo.classList.add("show");
-  } else {
-    el.hudCombo.classList.remove("show");
-  }
-
   el.hudWindVal.textContent = `${st.wind.speed.toFixed(1)} m/s`;
   el.hudWindArrow.style.transform = `rotate(${(st.wind.angle * 180 / Math.PI)}deg)`;
-  el.hudScore.textContent = game.totalScore.toLocaleString();
-  el.hudBestLbl.textContent = `BEST ${Math.max(save.bestScore, game.totalScore).toLocaleString()}`;
+  el.hudScore.textContent = `⛳ ${game.aces}回`;
+  el.hudBestLbl.textContent = `BEST ${Math.max(save.bestAces, game.aces)}回`;
 }
 
 function setupStage(num) {
@@ -1168,37 +1130,18 @@ function showBanner(main, sub, isMiss) {
 }
 
 /* =========================================================================
-   ショット＆物理演算（やさしめ＆気持ちいい吸い込み設計）
+   ショット＆物理演算（ダイレクトエースはシビアに・転がしで狙う絶妙バランス）
    ========================================================================= */
 function getShotParams(power, angle, club) {
   const isWedge = club === "wedge";
-  const maxSpeed = isWedge ? 6.4 : 7.4;
+  const maxSpeed = isWedge ? 6.4 : 7.5;
   const speed = power * maxSpeed;
   return {
     vx: Math.cos(angle) * speed,
     vy: Math.sin(angle) * speed,
     vz: (isWedge ? 7.2 : 4.7) * (0.45 + power * 0.65),
-    windFactor: isWedge ? 0.0058 : 0.0036
+    windFactor: isWedge ? 0.0064 : 0.0042
   };
-}
-
-// 予測着地点のシミュレート（ガイド表示用・少しだけ親切に着地目安を見せる）
-function simulateLandingHint(power, angle, club) {
-  const st = game.stage;
-  const sp = getShotParams(power, angle, club);
-  let x = game.ball.x, y = game.ball.y, z = 1;
-  let vx = sp.vx, vy = sp.vy, vz = sp.vz;
-  const pts = [];
-  for (let i = 0; i < 90; i++) {
-    vx += st.wind.x * sp.windFactor * 0.75; // ガイドは風の75%まで反映（残りは腕前）
-    vy += st.wind.y * sp.windFactor * 0.75;
-    x += vx; y += vy; z += vz; vz -= 0.22;
-    if (i % 4 === 0) pts.push({ x, y: y - z * 0.55 });
-    if (z <= 0) {
-      return { pts, landX: x, landY: y };
-    }
-  }
-  return { pts, landX: x, landY: y };
 }
 
 function fireShot() {
@@ -1214,6 +1157,7 @@ function fireShot() {
   game.ball.wallHit = false;
   game.ball.trail = [];
 
+  game.shotsTaken += 1;
   game.phase = "flight";
   playSound("hit");
   spawnParticles(game.ball.x, game.ball.y, "#e2e8f0", 8, 2.2);
@@ -1233,7 +1177,7 @@ function stepPhysics() {
   const st = game.stage;
   const b = game.ball;
   const dt = game.slowMo;
-  const windFactor = game.club === "wedge" ? 0.0058 : 0.0036;
+  const windFactor = game.club === "wedge" ? 0.0064 : 0.0042;
 
   if (Math.hypot(b.vx, b.vy) > 0.25) {
     b.trail.push({ x: b.x, y: b.y, z: b.z });
@@ -1253,8 +1197,22 @@ function stepPhysics() {
     if (b.z <= 0) {
       b.z = 0;
       const distCup = Math.hypot(b.x - st.cup.x, b.y - st.cup.y);
-      if (b.bounces === 0 && distCup <= CUP_R + 3.5) {
+
+      // ダイレクトエースは本当にピンど真ん中（半径の45%以内）の奇跡ショットのみ！
+      if (b.bounces === 0 && distCup <= CUP_R * 0.45) {
         completeStage("direct_ace", 0);
+        return;
+      }
+
+      // カップの縁に上から直撃した場合は跳ねる（リアルなゴルフ挙動）
+      if (b.bounces === 0 && distCup <= CUP_R * 1.1) {
+        playSound("lipout");
+        const deflect = Math.atan2(b.y - st.cup.y, b.x - st.cup.x);
+        const s = Math.hypot(b.vx, b.vy);
+        b.vx = Math.cos(deflect) * s * 0.45;
+        b.vy = Math.sin(deflect) * s * 0.45;
+        b.vz = Math.abs(b.vz) * 0.35;
+        b.bounces += 1;
         return;
       }
 
@@ -1273,9 +1231,9 @@ function stepPhysics() {
         spawnParticles(b.x, b.y, "#fde68a", 14, 2.5);
         b.vx *= 0.36; b.vy *= 0.36; b.vz = Math.abs(b.vz) * 0.14;
       } else if (game.club === "wedge") {
-        b.vx *= 0.44; b.vy *= 0.44; b.vz = Math.abs(b.vz) * 0.24;
+        b.vx *= 0.46; b.vy *= 0.46; b.vz = Math.abs(b.vz) * 0.24;
       } else {
-        b.vx *= 0.68; b.vy *= 0.68; b.vz = Math.abs(b.vz) * 0.34;
+        b.vx *= 0.7; b.vy *= 0.7; b.vz = Math.abs(b.vz) * 0.34;
       }
       if (b.vz < 0.7) b.vz = 0;
     }
@@ -1293,11 +1251,11 @@ function stepPhysics() {
       b.vy += st.slope.y * dt;
     }
 
-    // カップ付近の気持ちいい吸い込みアシスト
+    // 控えめなカップ際吸い込み（転がして狙った時の気持ちよさだけ残す）
     const distCupPre = Math.hypot(b.x - st.cup.x, b.y - st.cup.y);
     const spdPre = Math.hypot(b.vx, b.vy);
-    if (distCupPre < CUP_R * 1.9 && spdPre < 3.4) {
-      const pull = 0.085 * dt;
+    if (distCupPre < CUP_R * 1.35 && spdPre < 2.6) {
+      const pull = 0.04 * dt;
       const angToCup = Math.atan2(st.cup.y - b.y, st.cup.x - b.x);
       b.vx += Math.cos(angToCup) * pull;
       b.vy += Math.sin(angToCup) * pull;
@@ -1314,7 +1272,7 @@ function stepPhysics() {
     if (b.y > WORLD_H - 10) { b.y = WORLD_H - 10; b.vy = -Math.abs(b.vy) * 0.5; }
 
     let friction = 0.964;
-    if (surf === "green") friction = 0.972;
+    if (surf === "green") friction = 0.973;
     else if (surf === "bunker") friction = 0.87;
     else if (surf === "rough") friction = 0.92;
 
@@ -1324,26 +1282,27 @@ function stepPhysics() {
     const spd = Math.hypot(b.vx, b.vy);
     const distCup = Math.hypot(b.x - st.cup.x, b.y - st.cup.y);
 
-    if (distCup < 40 && spd > 0.12 && spd < 3.8) {
+    if (distCup < 38 && spd > 0.12 && spd < 3.6) {
       game.slowMo = 0.48;
     } else {
       game.slowMo = 1.0;
     }
 
-    // カップイン判定（やさしめ許容速度）
+    // カップイン判定（速すぎると縁に蹴られる）
     if (distCup <= CUP_R) {
-      if (spd <= 5.4) {
+      if (spd <= 4.3) {
         completeStage(b.wallHit ? "bank_ace" : "ace", 0);
         return;
       } else {
-        const ang = Math.atan2(b.y - st.cup.y, b.x - st.cup.x) + (Math.random() > 0.5 ? 0.45 : -0.45);
-        b.vx = Math.cos(ang) * spd * 0.5;
-        b.vy = Math.sin(ang) * spd * 0.5;
-        showBanner("LIP OUT!", "少し強すぎて縁に弾かれた！", false);
+        playSound("lipout");
+        const ang = Math.atan2(b.y - st.cup.y, b.x - st.cup.x) + (Math.random() > 0.5 ? 0.5 : -0.5);
+        b.vx = Math.cos(ang) * spd * 0.52;
+        b.vy = Math.sin(ang) * spd * 0.52;
+        showBanner("LIP OUT!!", "少し速すぎて縁に蹴られた！", false);
       }
     }
 
-    if (spd < 0.06) {
+    if (spd < 0.055) {
       b.vx = 0; b.vy = 0;
       const distM = +(distCup * 0.042).toFixed(2);
       completeStage(surf, distM);
@@ -1374,7 +1333,7 @@ function checkWallCollisions(b, st) {
 }
 
 /* =========================================================================
-   成功・失敗（3ライフ判定）
+   結果判定（スコア＝入った回数、ライフ回復なし・3回ミスで終了）
    ========================================================================= */
 function completeStage(outcome, distM) {
   game.phase = "done";
@@ -1383,84 +1342,68 @@ function completeStage(outcome, distM) {
 
   let isSuccess = false;
   let isAce = false;
-  let lifeHealed = false;
   let title = "";
   let distText = `ピンまで ${distM.toFixed(2)}m`;
-  let basePts = 0;
+  let ptsText = `現在の記録：${game.aces}回`;
 
   if (outcome === "direct_ace" || outcome === "bank_ace" || outcome === "ace") {
     isSuccess = true;
     isAce = true;
     game.aces += 1;
+    game.greenHits += 1;
     game.bestDistM = 0;
     game.ball.x = st.cup.x;
     game.ball.y = st.cup.y;
 
-    if (game.lives < MAX_LIVES) {
-      game.lives += 1;
-      lifeHealed = true;
-    }
-
     if (outcome === "direct_ace") {
+      game.directAces += 1;
       title = "⚡ DIRECT ACE!!";
-      distText = lifeHealed ? "スラムダンク！ライフ1回復❤️" : "ノーバウンド・スラムダンク！";
-      basePts = 3000;
+      distText = "神精度のノーバウンド直撃！";
     } else if (outcome === "bank_ace") {
       title = "💎 BANK ACE!!";
-      distText = lifeHealed ? "壁バウンドエース！ライフ1回復❤️" : "岩壁跳ね返りの奇跡！";
-      basePts = 2800;
+      distText = "岩壁跳ね返りの奇跡！";
     } else {
       title = "⛳ HOLE IN ONE!!";
-      distText = lifeHealed ? "カップイン！ライフ1回復❤️" : "完璧な1打でカップイン！";
-      basePts = 2000;
+      distText = "見事な1打でカップイン！";
     }
+    ptsText = `カップイン +1！（合計 ${game.aces}回）`;
   } else if (outcome === "green") {
     isSuccess = true;
+    game.greenHits += 1;
     if (distM < game.bestDistM) game.bestDistM = distM;
-    if (distM <= 0.8) {
-      title = "🔥 SUPER NEAR PIN!";
-      basePts = Math.round(1450 - distM * 280);
-    } else if (distM <= 1.8) {
+    if (distM <= 0.6) {
+      title = "🔥 SO CLOSE!!";
+    } else if (distM <= 1.5) {
       title = "✨ NICE ON!";
-      basePts = Math.round(1150 - distM * 180);
     } else {
       title = "🟢 GREEN ON!";
-      basePts = Math.round(Math.max(400, 880 - distM * 95));
     }
+    ptsText = `セーフ続行（現在 ${game.aces}回）`;
   } else {
-    // グリーン外（フェアウェイ・ラフ・バンカー・池）は失敗でライフ-1
+    // グリーン外はミス：ライフ-1（回復なし）
     isSuccess = false;
     game.lives -= 1;
-    game.combo = 0;
-    basePts = 0;
 
     if (outcome === "water") {
       title = "💧 WATER HAZARD";
       distText = "池ポチャ（ライフ -1）";
     } else if (outcome === "bunker") {
       title = "🏜️ BUNKER MISS";
-      distText = `グリーン外・バンカー（ライフ -1）`;
+      distText = "バンカー（ライフ -1）";
     } else {
       title = "❌ OFF GREEN";
-      distText = `グリーンに乗らず（ライフ -1）`;
+      distText = "グリーン外（ライフ -1）";
     }
-  }
-
-  let earnedPts = 0;
-  if (isSuccess) {
-    game.combo += 1;
-    if (game.combo > game.maxCombo) game.maxCombo = game.combo;
-    earnedPts = Math.round(basePts * getComboMult());
-    game.totalScore += earnedPts;
+    ptsText = `残りライフ：${game.lives}回`;
   }
 
   updateHud();
 
   if (isAce) {
-    triggerAceFX(title, `+${earnedPts.toLocaleString()} pt`);
+    triggerAceFX(title, `カップイン ${game.aces}回目！`);
   } else if (isSuccess) {
     playSound("clear");
-    showBanner(title, `+${earnedPts.toLocaleString()} pt`, false);
+    showBanner(title, `ピンまで ${distM.toFixed(2)}m（セーフ）`, false);
   } else {
     playSound("miss");
     triggerMissFX();
@@ -1475,11 +1418,11 @@ function completeStage(outcome, distM) {
       return;
     }
     el.holeCard.classList.toggle("miss", !isSuccess);
-    el.hcBadge.textContent = isSuccess ? `STAGE ${game.stageNum} CLEAR` : `STAGE ${game.stageNum} MISS`;
+    el.hcBadge.textContent = isAce ? `STAGE ${game.stageNum} ACE!!` : (isSuccess ? `STAGE ${game.stageNum} SAFE` : `STAGE ${game.stageNum} MISS`);
     el.hcTitle.textContent = title;
     el.hcDist.textContent = distText;
-    el.hcPts.textContent = isSuccess ? `+${earnedPts.toLocaleString()} pt` : "0 pt（コンボリセット）";
-    el.hcPts.style.color = isSuccess ? "var(--emerald)" : "var(--danger)";
+    el.hcPts.textContent = ptsText;
+    el.hcPts.style.color = isAce ? "var(--gold)" : (isSuccess ? "var(--emerald)" : "var(--danger)");
     el.hcLife.textContent = renderLivesStr(game.lives);
     el.btnNextHole.textContent = `STAGE ${game.stageNum + 1} へ →`;
     el.holeOverlay.classList.remove("hidden");
@@ -1505,32 +1448,34 @@ function triggerMissFX() {
 
 function showGameOver() {
   el.holeOverlay.classList.add("hidden");
-  const isNewRecord = game.totalScore > save.bestScore && game.totalScore > 0;
-  if (isNewRecord) save.bestScore = game.totalScore;
+  const isNewRecord = game.aces > save.bestAces && game.aces > 0;
+  if (isNewRecord) save.bestAces = game.aces;
   save.totalAces += game.aces;
   writeSave(save);
 
   let rank = "NIGHT ROOKIE";
-  let topPct = "上位 68.0%";
-  if (game.totalScore >= 30000) {
-    rank = "👑 OLYMPUS LEGEND"; topPct = "上位 0.3%";
-  } else if (game.totalScore >= 20000) {
-    rank = "🏆 MASTER TOUR PRO"; topPct = "上位 2.4%";
-  } else if (game.totalScore >= 12000) {
-    rank = "⚡ ACE HUNTER"; topPct = "上位 9.5%";
-  } else if (game.totalScore >= 6500) {
-    rank = "🎯 SINGLE PLAYER"; topPct = "上位 26.0%";
-  } else if (game.totalScore >= 3000) {
-    rank = "🌿 WEEKEND GOLFER"; topPct = "上位 48.0%";
+  let topPct = "上位 65.0%";
+  if (game.aces >= 10) {
+    rank = "👑 OLYMPUS LEGEND"; topPct = "上位 0.1%";
+  } else if (game.aces >= 6) {
+    rank = "🏆 MASTER TOUR PRO"; topPct = "上位 1.2%";
+  } else if (game.aces >= 3) {
+    rank = "⚡ ACE HUNTER"; topPct = "上位 8.5%";
+  } else if (game.aces >= 1) {
+    rank = "🎯 ACE MAKER"; topPct = "上位 28.0%";
+  } else if (game.stageNum >= 6) {
+    rank = "🌿 GREEN KEEPER"; topPct = "上位 48.0%";
   }
+
+  const greenRate = game.shotsTaken > 0 ? Math.round((game.greenHits / game.shotsTaken) * 100) : 0;
 
   el.newRecordPill.classList.toggle("show", isNewRecord);
   el.finalTopPct.textContent = topPct;
   el.finalRankTitle.textContent = rank;
-  el.finalScore.textContent = `${game.totalScore.toLocaleString()} pt`;
+  el.finalScore.textContent = `${game.aces} 回`;
   el.fStage.textContent = `STAGE ${game.stageNum}`;
-  el.fAces.textContent = `${game.aces}回`;
-  el.fCombo.textContent = `${game.maxCombo}連続`;
+  el.fGreenRate.textContent = `${greenRate}%`;
+  el.fDirect.textContent = `${game.directAces}回`;
   el.fBestDist.textContent = game.bestDistM === Infinity ? "---" : `${game.bestDistM.toFixed(2)}m`;
 
   el.finalModal.classList.remove("hidden");
@@ -1593,7 +1538,7 @@ function draw() {
     ctx.stroke();
   }
 
-  // グリーン（クリアエリアなので輪郭を明るく分かりやすく）
+  // グリーン
   const g = st.green;
   const gGrad = ctx.createRadialGradient(g.x, g.y, 8, g.x, g.y, Math.max(g.rx, g.ry));
   gGrad.addColorStop(0, "#10b981");
@@ -1678,27 +1623,26 @@ function draw() {
   ctx.closePath();
   ctx.fill();
 
-  // 親切な予測弾道ガイド（エイム中）
+  // 打ち出し方向＆強さのショートガイドのみ（着地点は自分で読む！）
   if (game.phase === "aim" && game.drag.active && game.drag.power >= 0.08) {
-    const sim = simulateLandingHint(game.drag.power, game.drag.angle, game.club);
-    sim.pts.forEach((pt, idx) => {
-      const t = idx / Math.max(1, sim.pts.length);
-      ctx.fillStyle = `rgba(254, 240, 138, ${0.88 - t * 0.45})`;
+    const p = game.drag.power;
+    const ang = game.drag.angle;
+    const dots = 8;
+    const maxLen = (game.club === "wedge" ? 130 : 160) * p;
+    for (let i = 1; i <= dots; i++) {
+      const t = i / dots;
+      const dx = game.ball.x + Math.cos(ang) * maxLen * t;
+      const dy = game.ball.y + Math.sin(ang) * maxLen * t;
+      ctx.fillStyle = `rgba(254, 240, 138, ${0.88 - t * 0.68})`;
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 2.8 - t * 0.8, 0, Math.PI * 2);
+      ctx.arc(dx, dy, 3.0 - t * 1.3, 0, Math.PI * 2);
       ctx.fill();
-    });
-    // 着地点目安リング
-    ctx.strokeStyle = "rgba(251, 191, 36, 0.72)";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(sim.landX, sim.landY, 10, 0, Math.PI * 2);
-    ctx.stroke();
+    }
   } else if (game.phase === "aim") {
     ctx.fillStyle = "rgba(248, 250, 252, 0.62)";
     ctx.font = "bold 11px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("▼ 下に引っ張ってグリーンを狙え ▼", WORLD_W / 2, WORLD_H - 18);
+    ctx.fillText("▼ 下に引っ張ってグリーン＆カップを狙え ▼", WORLD_W / 2, WORLD_H - 18);
   }
 
   // ボール軌跡
@@ -1800,10 +1744,10 @@ stageWrap.addEventListener("pointercancel", endDrag);
    ========================================================================= */
 function startGame() {
   game.lives = MAX_LIVES;
-  game.combo = 0;
-  game.maxCombo = 0;
-  game.totalScore = 0;
   game.aces = 0;
+  game.directAces = 0;
+  game.greenHits = 0;
+  game.shotsTaken = 0;
   game.bestDistM = Infinity;
   el.startModal.classList.add("hidden");
   el.finalModal.classList.add("hidden");
@@ -1840,10 +1784,9 @@ el.btnMute.addEventListener("click", () => {
 document.getElementById("btn-share-x").addEventListener("click", () => {
   const bestD = game.bestDistM === Infinity ? "---" : `${game.bestDistM.toFixed(2)}m`;
   const text = [
-    `⛳ ONE SHOT ACE（3ライフ制）結果`,
-    `SCORE：${game.totalScore.toLocaleString()} pt（STAGE ${game.stageNum}）`,
-    `HOLE IN ONE：${game.aces}回 / 最大${game.maxCombo}連続 / ニアピン${bestD}`,
-    `称号：${el.finalRankTitle.textContent}`,
+    `⛳ ONE SHOT ACE（ライフ3チャレンジ）`,
+    `カップイン記録：${game.aces} 回！（STAGE ${game.stageNum} 到達）`,
+    `ベストニアピン：${bestD} ／ 称号：${el.finalRankTitle.textContent}`,
     ``,
     `#OneShotAce #JawkerSanGames`
   ].join("\n");
@@ -1853,7 +1796,7 @@ document.getElementById("btn-share-x").addEventListener("click", () => {
 });
 
 // 初期化
-el.startBestScore.textContent = save.bestScore.toLocaleString();
+el.startBestAces.textContent = `${save.bestAces} 回`;
 el.startTotalAces.textContent = `${save.totalAces} 回`;
 resizeCanvas();
 setupStage(1);
