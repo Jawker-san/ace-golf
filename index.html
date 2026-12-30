@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ONE SHOT ACE｜3ライフ制ホールインワン・スコアアタック｜Jawker-san Games</title>
+<meta name="description" content="指で引っ張ってグリーン＆ホールインワンを狙う3ライフ制ナイトゴルフ・スコアアタック｜Jawker-san Games">
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5353363000797188"
+     crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg-deep: #060911;
+    --bg-panel: #0d1322;
+    --bg-card: #131c31;
+    --border: rgba(148, 163, 184, 0.18);
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+    --text-muted: #64748b;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --gold: #fbbf24;
+    --gold-light: #fef08a;
+    --danger: #f43f5e;
+    --purple: #c084fc;
+    --ad-h: 60px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #03050a;
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh;
+    margin: 0 auto;
+    background: #060911;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 44px rgba(0, 0, 0, 0.9);
+  }
+
+  /* =========================================================
+     最上部 広告バナー固定枠（高さ60px・誤タップ防止配置）
+     ========================================================= */
+  #ad-banner-slot {
+    width: 100%;
+    height: var(--ad-h);
+    flex-shrink: 0;
+    background: #04070e;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    z-index: 100;
+  }
+
+  .ad-placeholder {
+    width: 320px;
+    height: 50px;
+    border: 1px dashed rgba(148, 163, 184, 0.25);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* フラッシュ演出 */
+  .screen-flash {
+    position: absolute;
+    inset: var(--ad-h) 0 0 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 90;
+  }
+  #ace-flash {
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(251, 191, 36, 0.72) 45%, rgba(16, 185, 129, 0.3) 80%, rgba(0,0,0,0) 100%);
+  }
+  #ace-flash.active { animation: aceFlashAnim 1.05s ease-out 1; }
+  @keyframes aceFlashAnim {
+    0% { opacity: 0; } 15% { opacity: 1; } 45% { opacity: 0.4; } 70% { opacity: 0.85; } 100% { opacity: 0; }
+  }
+
+  #miss-flash {
+    background: radial-gradient(circle, rgba(244, 63, 94, 0.12) 0%, rgba(225, 29, 72, 0.55) 100%);
+  }
+  #miss-flash.active { animation: missFlashAnim 0.65s ease-out 1; }
+  @keyframes missFlashAnim {
+    0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; }
+  }
+
+  /* =========================================================
+     上部HUD（ステージ・ライフ・風・スコア）
+     ========================================================= */
+  .hud-bar {
+    flex-shrink: 0;
+    background: rgba(13, 19, 34, 0.96);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 20;
+  }
+
+  .hud-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stage-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hole-tag {
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .combo-pill {
+    font-size: 10px;
+    font-weight: 800;
+    color: #04100c;
+    background: linear-gradient(90deg, #fde047, #34d399);
+    padding: 1px 6px;
+    border-radius: 999px;
+    display: none;
+  }
+  .combo-pill.show { display: inline-block; }
+
+  .lives-row {
+    font-size: 13px;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .hud-wind {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 10px;
+    padding: 4px 8px;
+  }
+  .wind-arrow {
+    font-size: 15px;
+    line-height: 1;
+    color: var(--cyan);
+    display: inline-block;
+    transition: transform 0.3s ease;
+  }
+  .wind-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .wind-label {
+    font-size: 8.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .wind-val {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #e0f2fe;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .score-box {
+    text-align: right;
+    line-height: 1.15;
+  }
+  .score-lbl {
+    font-size: 8.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .score-num {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+  }
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-sub);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* =========================================================
+     メインキャンバスエリア（指ドラッグ操作）
+     ========================================================= */
+  .stage-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    background: #07131c;
+  }
+
+  #golf-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  .shot-banner {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    background: rgba(6, 9, 17, 0.9);
+    border: 1.5px solid var(--gold);
+    border-radius: 14px;
+    padding: 8px 18px;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.25s;
+    z-index: 25;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  }
+  .shot-banner.miss {
+    border-color: var(--danger);
+  }
+  .shot-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  .shot-banner-main {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: var(--gold-light);
+  }
+  .shot-banner.miss .shot-banner-main {
+    color: #fda4af;
+  }
+  .shot-banner-sub {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+
+  /* =========================================================
+     下部操作バー（クラブ切替・パワー）
+     ========================================================= */
+  .bottom-dock {
+    flex-shrink: 0;
+    background: rgba(13, 19, 34, 0.96);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 20;
+  }
+
+  .club-switch {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .club-btn {
+    flex: 1;
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-sub);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .club-btn.active {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.18));
+    border-color: var(--emerald);
+    color: var(--text-main);
+  }
+  .club-name {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+  .club-desc {
+    font-size: 9.5px;
+    color: var(--text-muted);
+  }
+  .club-btn.active .club-desc {
+    color: #a7f3d0;
+  }
+
+  .power-pill {
+    width: 86px;
+    background: rgba(6, 9, 17, 0.8);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .power-lbl {
+    font-size: 9px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .power-val {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* =========================================================
+     モーダル共通（広告枠と絶対に被らない inset: var(--ad-h) 0 0 0）
+     ========================================================= */
+  .modal-layer {
+    position: absolute;
+    inset: var(--ad-h) 0 0 0;
+    background: radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.18) 0%, rgba(6, 9, 17, 0.96) 62%);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+  }
+  .modal-layer.hidden {
+    display: none;
+  }
+
+  .start-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    gap: 13px;
+  }
+
+  .brand-pill {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .hero-emblem {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    border: 2px solid rgba(16, 185, 129, 0.55);
+    background: radial-gradient(circle at 35% 30%, rgba(16, 185, 129, 0.28), rgba(6, 9, 17, 0.95));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+    box-shadow: 0 0 34px rgba(16, 185, 129, 0.28);
+  }
+
+  .hero-title {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(180deg, #ffffff 0%, #6ee7b7 55%, #10b981 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-top: 3px;
+  }
+
+  .rule-card {
+    width: 100%;
+    background: rgba(19, 28, 49, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--text-sub);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .rule-card strong { color: var(--text-main); }
+
+  .best-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .best-cell {
+    background: rgba(13, 19, 34, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .best-lbl { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+  .best-val { font-size: 18px; font-weight: 900; color: var(--gold); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .primary-btn {
+    width: 100%;
+    padding: 15px 18px;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #04100c;
+    background: linear-gradient(90deg, #34d399 0%, #10b981 50%, #38bdf8 100%);
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.34);
+    cursor: pointer;
+  }
+  .primary-btn:active { transform: scale(0.98); }
+
+  /* ステージ結果ミニオーバーレイ */
+  #hole-overlay {
+    position: absolute;
+    inset: var(--ad-h) 0 0 0;
+    background: rgba(6, 9, 17, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #hole-overlay.hidden { display: none; }
+
+  .hole-card {
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(155deg, #16223c 0%, #0d1322 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.5);
+    border-radius: 18px;
+    padding: 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+  }
+  .hole-card.miss {
+    border-color: rgba(244, 63, 94, 0.65);
+  }
+  .hole-card-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--cyan);
+    letter-spacing: 0.1em;
+  }
+  .hole-card-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--gold-light);
+  }
+  .hole-card.miss .hole-card-title {
+    color: #fda4af;
+  }
+  .hole-card-dist {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .hole-card-pts {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--emerald);
+  }
+  .hole-card-life {
+    font-size: 14px;
+    letter-spacing: 3px;
+  }
+
+  /* ゲームオーバー（最終スコア）画面 */
+  .final-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    text-align: center;
+  }
+  .new-record-pill {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #f43f5e);
+    color: #fff;
+    letter-spacing: 0.08em;
+    display: none;
+  }
+  .new-record-pill.show { display: inline-block; }
+
+  .rank-badge {
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.18);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+  }
+  .final-rank-title {
+    font-size: 23px;
+    font-weight: 900;
+    color: var(--text-main);
+  }
+  .final-score-big {
+    font-size: 44px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .final-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .f-stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+  }
+  .f-stat-lbl { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+  .f-stat-val { font-size: 17px; font-weight: 900; color: var(--text-main); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .final-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .x-btn {
+    padding: 14px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #0f1419;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .retry-btn {
+    padding: 14px 10px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(90deg, #34d399, #10b981);
+    color: #04100c;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- =========================================================
+       最上部 広告バナー固定枠（高さ60px・誤タップ防止配置）
+       ※AdSenseや別の忍者AdMax枠に変える場合はこの中身を差し替えてください
+       ========================================================= -->
+  <div id="ad-banner-slot">
+    <!-- admax -->
+    <script src="https://adm.shinobi.jp/s/3c8254cf9fafda3585822f1a4a3395b4"></script>
+    <!-- admax -->
+    <div class="ad-placeholder">AD BANNER SLOT (320×50 / 忍者AdMax)</div>
+  </div>
+
+  <!-- 演出フラッシュ -->
+  <div id="ace-flash" class="screen-flash"></div>
+  <div id="miss-flash" class="screen-flash"></div>
+
+  <!-- 上部HUD -->
+  <header class="hud-bar">
+    <div class="hud-left">
+      <div class="stage-row">
+        <div class="hole-tag" id="hud-stage">STAGE 1</div>
+        <div class="combo-pill" id="hud-combo">×1.2</div>
+      </div>
+      <div class="lives-row" id="hud-lives">❤️❤️❤️</div>
+    </div>
+
+    <div class="hud-wind">
+      <span class="wind-arrow" id="hud-wind-arrow">➤</span>
+      <div class="wind-info">
+        <span class="wind-label">WIND</span>
+        <span class="wind-val" id="hud-wind-val">0.4 m/s</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="score-box">
+        <div class="score-lbl" id="hud-best-lbl">BEST 0</div>
+        <div class="score-num" id="hud-score">0</div>
+      </div>
+      <button class="icon-btn" id="btn-mute" type="button" aria-label="サウンド切替">🔊</button>
+    </div>
+  </header>
+
+  <!-- メインゴルフキャンバス -->
+  <div class="stage-wrap" id="stage-wrap">
+    <canvas id="golf-canvas"></canvas>
+    <div class="shot-banner" id="shot-banner">
+      <div class="shot-banner-main" id="shot-banner-main">HOLE IN ONE!!</div>
+      <div class="shot-banner-sub" id="shot-banner-sub">+2,000 pt</div>
+    </div>
+  </div>
+
+  <!-- 下部操作パネル -->
+  <footer class="bottom-dock">
+    <div class="club-switch">
+      <button class="club-btn active" id="club-iron" type="button">
+        <span class="club-name">🏌️ IRON（標準）</span>
+        <span class="club-desc">伸びて転がる</span>
+      </button>
+      <button class="club-btn" id="club-wedge" type="button">
+        <span class="club-name">🎯 WEDGE（止め）</span>
+        <span class="club-desc">高く上がりピタ止め</span>
+      </button>
+    </div>
+    <div class="power-pill">
+      <div class="power-lbl">POWER</div>
+      <div class="power-val" id="power-val">0%</div>
+    </div>
+  </footer>
+
+  <!-- ステージ結果オーバーレイ -->
+  <div id="hole-overlay" class="hidden">
+    <div class="hole-card" id="hole-card">
+      <div class="hole-card-badge" id="hc-badge">STAGE 1 CLEAR</div>
+      <div class="hole-card-title" id="hc-title">NICE ON!</div>
+      <div class="hole-card-dist" id="hc-dist">ピンまで 0.52m</div>
+      <div class="hole-card-pts" id="hc-pts">+1,180 pt</div>
+      <div class="hole-card-life" id="hc-life">❤️❤️❤️</div>
+      <button class="primary-btn" id="btn-next-hole" type="button">次のステージへ →</button>
+    </div>
+  </div>
+
+  <!-- スタート画面モーダル -->
+  <div id="start-modal" class="modal-layer">
+    <div class="start-inner">
+      <div class="brand-pill">JAWKER-SAN GAMES</div>
+
+      <div class="hero-emblem">⛳</div>
+
+      <div>
+        <h1 class="hero-title">ONE SHOT ACE</h1>
+        <p class="hero-sub">3ライフ制・エンドレス・スコアアタック</p>
+      </div>
+
+      <div class="rule-card">
+        <div><strong>🎯 操作：</strong>画面のどこでも<strong>下に引っ張って離す</strong>だけ！予測ガイドを見て狙い撃て。</div>
+        <div><strong>❤️ 3回ミスで終了：</strong><strong>グリーンオン</strong>で成功＆スコア加算！連続成功でスコア倍率アップ。</div>
+        <div><strong>⛳ エース大逆転：</strong><strong>ホールインワン</strong>なら超高得点＋<strong>ライフが1回復（最大3）</strong>！</div>
+      </div>
+
+      <div class="best-row">
+        <div class="best-cell">
+          <div class="best-lbl">自己ベスト SCORE</div>
+          <div class="best-val" id="start-best-score">0</div>
+        </div>
+        <div class="best-cell">
+          <div class="best-lbl">通算 HOLE IN ONE</div>
+          <div class="best-val" id="start-total-aces">0 回</div>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="btn-start" type="button">TEE OFF（スタート）</button>
+    </div>
+  </div>
+
+  <!-- ゲームオーバー画面モーダル -->
+  <div id="final-modal" class="modal-layer hidden">
+    <div class="final-wrap">
+      <div class="new-record-pill" id="new-record-pill">🎉 NEW RECORD!!</div>
+      <div class="rank-badge" id="final-top-pct">上位 15.0%</div>
+      <div class="final-rank-title" id="final-rank-title">ACE CHALLENGER</div>
+      <div class="final-score-big" id="final-score">12,450</div>
+
+      <div class="final-stats">
+        <div class="f-stat">
+          <div class="f-stat-lbl">到達ステージ</div>
+          <div class="f-stat-val" id="f-stage">STAGE 12</div>
+        </div>
+        <div class="f-stat">
+          <div class="f-stat-lbl">HOLE IN ONE</div>
+          <div class="f-stat-val" id="f-aces">2回</div>
+        </div>
+        <div class="f-stat">
+          <div class="f-stat-lbl">最大コンボ</div>
+          <div class="f-stat-val" id="f-combo">8連続</div>
+        </div>
+        <div class="f-stat">
+          <div class="f-stat-lbl">ベストニアピン</div>
+          <div class="f-stat-val" id="f-best-dist">0.12m</div>
+        </div>
+      </div>
+
+      <div class="final-actions">
+        <button class="x-btn" id="btn-share-x" type="button">𝕏 スコアをポスト</button>
+        <button class="retry-btn" id="btn-replay" type="button">もう1回プレイ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   安全なストレージ（localStorage try/catch + メモリフォールバック）
+   ========================================================================= */
+const STORAGE_KEY = "jawker_oneshot_ace_endless_v1";
+let memSave = { bestScore: 0, totalAces: 0 };
+
+function loadSave() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ...memSave };
+    const p = JSON.parse(raw);
+    memSave = {
+      bestScore: typeof p.bestScore === "number" ? p.bestScore : 0,
+      totalAces: typeof p.totalAces === "number" ? p.totalAces : 0
+    };
+    return { ...memSave };
+  } catch (e) {
+    return { ...memSave };
+  }
+}
+
+function writeSave(data) {
+  memSave = { ...data };
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+
+/* =========================================================================
+   Web Audio API 効果音エンジン
+   ========================================================================= */
+let audioCtx = null;
+let isMuted = false;
+
+function ensureAudio() {
+  if (isMuted) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playSound(type) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  if (type === "hit") {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(90, now + 0.08);
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.09);
+  } else if (type === "bounce") {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(170, now);
+    osc.frequency.exponentialRampToValueAtTime(65, now + 0.05);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.06);
+  } else if (type === "wall") {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.06);
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.07);
+  } else if (type === "miss" || type === "water") {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.22);
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.24);
+  } else if (type === "clear") {
+    [440, 554.37, 659.25].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.055);
+      gain.gain.setValueAtTime(0.14, now + i * 0.055);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + i * 0.055); osc.stop(now + i * 0.055 + 0.24);
+    });
+  } else if (type === "cup") {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + i * 0.06);
+      gain.gain.setValueAtTime(0.22, now + i * 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.4);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.42);
+    });
+  }
+}
+
+/* =========================================================================
+   エンドレス・ステージジェネレーター（やさしめスタート→徐々にやりごたえ）
+   ========================================================================= */
+const WORLD_W = 360;
+const WORLD_H = 560;
+const CUP_R = 13.0;   // 狙いやすい大きめカップ
+const BALL_R = 5.5;
+const MAX_LIVES = 3;
+
+function generateStage(stageNum) {
+  // 難易度係数（0.0 〜 1.0 で緩やかに上昇）
+  const diff = Math.min(1, (stageNum - 1) / 14);
+
+  const teeX = 180 + (stageNum >= 4 ? (Math.random() - 0.5) * 60 : 0);
+  const teeY = 498;
+
+  // 序盤は大きめグリーンで気持ちよく乗る
+  const rx = Math.round(108 - diff * 34); // 108 → 74
+  const ry = Math.round(90 - diff * 26);  // 90 → 64
+  const gx = Math.round(180 + (stageNum >= 2 ? (Math.random() - 0.5) * (80 * diff + 24) : 0));
+  const gy = Math.round(170 - diff * 36 + (Math.random() - 0.5) * 26);
+
+  // カップはグリーンの内側に配置
+  const cupX = Math.round(gx + (Math.random() - 0.5) * rx * 0.72);
+  const cupY = Math.round(gy + (Math.random() - 0.5) * ry * 0.65);
+
+  // 風（ステージ1〜2は超微風、徐々に増加しても最大4.5m/sまで）
+  const minW = stageNum <= 2 ? 0.0 : 0.6 + diff * 1.4;
+  const maxW = stageNum <= 2 ? 0.8 : 1.6 + diff * 3.0;
+  const windSpeed = +(minW + Math.random() * (maxW - minW)).toFixed(1);
+  const windAngle = Math.random() * Math.PI * 2;
+
+  // 傾斜（ステージ3からゆるやかに登場）
+  let slopeX = 0, slopeY = 0;
+  if (stageNum >= 3) {
+    const sMag = (0.008 + diff * 0.024) * (Math.random() > 0.25 ? 1 : 0);
+    const sAng = Math.random() * Math.PI * 2;
+    slopeX = Math.cos(sAng) * sMag;
+    slopeY = Math.sin(sAng) * sMag;
+  }
+
+  // ハザード生成
+  const bunkers = [];
+  const waters = [];
+  const walls = [];
+
+  // バンカー（ステージ2から）
+  if (stageNum >= 2) {
+    const side = Math.random() > 0.5 ? 1 : -1;
+    bunkers.push({
+      x: Math.max(55, Math.min(WORLD_W - 55, gx + side * (rx + 14))),
+      y: gy + ry * 0.55,
+      rx: 28, ry: 20
+    });
+  }
+  if (stageNum >= 6 && Math.random() > 0.4) {
+    bunkers.push({
+      x: Math.max(55, Math.min(WORLD_W - 55, gx - (bunkers[0].x > gx ? 1 : -1) * (rx + 16))),
+      y: gy + 24,
+      rx: 26, ry: 18
+    });
+  }
+
+  // 池（ステージ5から登場、ステージ8以降で時々浮島）
+  if (stageNum >= 8 && stageNum % 4 === 0) {
+    waters.push({ x: gx, y: gy, rx: rx + 62, ry: ry + 42, isIslandWrap: true });
+  } else if (stageNum >= 5 && Math.random() > 0.35) {
+    const wSide = Math.random() > 0.5 ? 1 : -1;
+    waters.push({
+      x: wSide > 0 ? WORLD_W - 42 : 42,
+      y: gy + 65,
+      rx: 56, ry: 74
+    });
+  }
+
+  // 岩壁（ステージ7以降で時々登場）
+  if (stageNum >= 7 && stageNum % 3 === 1) {
+    walls.push({
+      x: Math.max(40, Math.min(WORLD_W - 140, gx - 50 + (Math.random() - 0.5) * 60)),
+      y: gy + ry + 55,
+      w: 100, h: 14
+    });
+  }
+
+  return {
+    num: stageNum,
+    tee: { x: teeX, y: teeY },
+    green: { x: gx, y: gy, rx, ry },
+    cup: { x: cupX, y: cupY },
+    slope: { x: slopeX, y: slopeY },
+    wind: {
+      speed: windSpeed,
+      angle: windAngle,
+      x: Math.cos(windAngle) * windSpeed,
+      y: Math.sin(windAngle) * windSpeed
+    },
+    bunkers,
+    waters,
+    walls
+  };
+}
+
+/* =========================================================================
+   ゲーム状態
+   ========================================================================= */
+const canvas = document.getElementById("golf-canvas");
+const ctx = canvas.getContext("2d");
+
+let save = loadSave();
+let game = {
+  stageNum: 1,
+  stage: null,
+  lives: MAX_LIVES,
+  combo: 0,
+  maxCombo: 0,
+  club: "iron",
+  phase: "aim",
+  totalScore: 0,
+  aces: 0,
+  bestDistM: Infinity,
+
+  ball: { x: 180, y: 498, z: 0, vx: 0, vy: 0, vz: 0, bounces: 0, wallHit: false, trail: [] },
+  drag: { active: false, startX: 0, startY: 0, curX: 0, curY: 0, power: 0, angle: -Math.PI / 2 },
+  particles: [],
+  slowMo: 1.0,
+  animTime: 0
+};
+
+const el = {
+  hudStage: document.getElementById("hud-stage"),
+  hudCombo: document.getElementById("hud-combo"),
+  hudLives: document.getElementById("hud-lives"),
+  hudWindArrow: document.getElementById("hud-wind-arrow"),
+  hudWindVal: document.getElementById("hud-wind-val"),
+  hudScore: document.getElementById("hud-score"),
+  hudBestLbl: document.getElementById("hud-best-lbl"),
+  powerVal: document.getElementById("power-val"),
+  btnMute: document.getElementById("btn-mute"),
+  clubIron: document.getElementById("club-iron"),
+  clubWedge: document.getElementById("club-wedge"),
+  shotBanner: document.getElementById("shot-banner"),
+  shotBannerMain: document.getElementById("shot-banner-main"),
+  shotBannerSub: document.getElementById("shot-banner-sub"),
+  aceFlash: document.getElementById("ace-flash"),
+  missFlash: document.getElementById("miss-flash"),
+
+  startModal: document.getElementById("start-modal"),
+  startBestScore: document.getElementById("start-best-score"),
+  startTotalAces: document.getElementById("start-total-aces"),
+
+  holeOverlay: document.getElementById("hole-overlay"),
+  holeCard: document.getElementById("hole-card"),
+  hcBadge: document.getElementById("hc-badge"),
+  hcTitle: document.getElementById("hc-title"),
+  hcDist: document.getElementById("hc-dist"),
+  hcPts: document.getElementById("hc-pts"),
+  hcLife: document.getElementById("hc-life"),
+  btnNextHole: document.getElementById("btn-next-hole"),
+
+  finalModal: document.getElementById("final-modal"),
+  newRecordPill: document.getElementById("new-record-pill"),
+  finalTopPct: document.getElementById("final-top-pct"),
+  finalRankTitle: document.getElementById("final-rank-title"),
+  finalScore: document.getElementById("final-score"),
+  fStage: document.getElementById("f-stage"),
+  fAces: document.getElementById("f-aces"),
+  fCombo: document.getElementById("f-combo"),
+  fBestDist: document.getElementById("f-best-dist")
+};
+
+/* =========================================================================
+   座標変換
+   ========================================================================= */
+let view = { scale: 1, ox: 0, oy: 0, cw: 360, ch: 560 };
+
+function resizeCanvas() {
+  const rect = document.getElementById("stage-wrap").getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  view.cw = rect.width;
+  view.ch = rect.height;
+  view.scale = Math.min(view.cw / WORLD_W, view.ch / WORLD_H);
+  view.ox = (view.cw - WORLD_W * view.scale) / 2;
+  view.oy = (view.ch - WORLD_H * view.scale) / 2;
+}
+window.addEventListener("resize", resizeCanvas);
+
+/* =========================================================================
+   ステージ設定・HUD更新
+   ========================================================================= */
+function renderLivesStr(n) {
+  return "❤️".repeat(Math.max(0, n)) + "🖤".repeat(Math.max(0, MAX_LIVES - n));
+}
+
+function getComboMult() {
+  if (game.combo <= 1) return 1.0;
+  return +(Math.min(2.5, 1 + (game.combo - 1) * 0.15)).toFixed(2);
+}
+
+function updateHud() {
+  const st = game.stage;
+  el.hudStage.textContent = `STAGE ${game.stageNum}`;
+  el.hudLives.textContent = renderLivesStr(game.lives);
+  const mult = getComboMult();
+  if (game.combo >= 2) {
+    el.hudCombo.textContent = `${game.combo}連続 ×${mult}`;
+    el.hudCombo.classList.add("show");
+  } else {
+    el.hudCombo.classList.remove("show");
+  }
+
+  el.hudWindVal.textContent = `${st.wind.speed.toFixed(1)} m/s`;
+  el.hudWindArrow.style.transform = `rotate(${(st.wind.angle * 180 / Math.PI)}deg)`;
+  el.hudScore.textContent = game.totalScore.toLocaleString();
+  el.hudBestLbl.textContent = `BEST ${Math.max(save.bestScore, game.totalScore).toLocaleString()}`;
+}
+
+function setupStage(num) {
+  game.stageNum = num;
+  game.stage = generateStage(num);
+  game.phase = "aim";
+  game.slowMo = 1.0;
+  game.particles = [];
+  game.drag.active = false;
+  game.drag.power = 0;
+
+  game.ball = {
+    x: game.stage.tee.x, y: game.stage.tee.y, z: 0,
+    vx: 0, vy: 0, vz: 0,
+    bounces: 0, wallHit: false, trail: []
+  };
+
+  el.powerVal.textContent = "0%";
+  el.holeOverlay.classList.add("hidden");
+  el.shotBanner.classList.remove("show", "miss");
+  updateHud();
+}
+
+function inEllipse(px, py, e) {
+  const dx = (px - e.x) / e.rx;
+  const dy = (py - e.y) / e.ry;
+  return (dx * dx + dy * dy) <= 1;
+}
+
+function getSurface(x, y, st) {
+  if (inEllipse(x, y, st.green)) return "green";
+  for (const b of st.bunkers) {
+    if (inEllipse(x, y, b)) return "bunker";
+  }
+  for (const w of st.waters) {
+    if (w.isIslandWrap) {
+      if (inEllipse(x, y, w) && !inEllipse(x, y, st.green)) return "water";
+    } else if (inEllipse(x, y, w)) {
+      return "water";
+    }
+  }
+  if (x < 22 || x > WORLD_W - 22 || y < 18 || y > WORLD_H - 12) return "rough";
+  return "fairway";
+}
+
+function spawnParticles(x, y, color, count, speed) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = (0.3 + Math.random() * 0.7) * speed;
+    game.particles.push({
+      x, y,
+      vx: Math.cos(a) * s,
+      vy: Math.sin(a) * s,
+      life: 1.0,
+      decay: 0.025 + Math.random() * 0.025,
+      r: 2 + Math.random() * 2.5,
+      color
+    });
+  }
+}
+
+function showBanner(main, sub, isMiss) {
+  el.shotBannerMain.textContent = main;
+  el.shotBannerSub.textContent = sub;
+  el.shotBanner.classList.toggle("miss", Boolean(isMiss));
+  el.shotBanner.classList.add("show");
+}
+
+/* =========================================================================
+   ショット＆物理演算（やさしめ＆気持ちいい吸い込み設計）
+   ========================================================================= */
+function getShotParams(power, angle, club) {
+  const isWedge = club === "wedge";
+  const maxSpeed = isWedge ? 6.4 : 7.4;
+  const speed = power * maxSpeed;
+  return {
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    vz: (isWedge ? 7.2 : 4.7) * (0.45 + power * 0.65),
+    windFactor: isWedge ? 0.0058 : 0.0036
+  };
+}
+
+// 予測着地点のシミュレート（ガイド表示用・少しだけ親切に着地目安を見せる）
+function simulateLandingHint(power, angle, club) {
+  const st = game.stage;
+  const sp = getShotParams(power, angle, club);
+  let x = game.ball.x, y = game.ball.y, z = 1;
+  let vx = sp.vx, vy = sp.vy, vz = sp.vz;
+  const pts = [];
+  for (let i = 0; i < 90; i++) {
+    vx += st.wind.x * sp.windFactor * 0.75; // ガイドは風の75%まで反映（残りは腕前）
+    vy += st.wind.y * sp.windFactor * 0.75;
+    x += vx; y += vy; z += vz; vz -= 0.22;
+    if (i % 4 === 0) pts.push({ x, y: y - z * 0.55 });
+    if (z <= 0) {
+      return { pts, landX: x, landY: y };
+    }
+  }
+  return { pts, landX: x, landY: y };
+}
+
+function fireShot() {
+  if (game.phase !== "aim") return;
+  if (game.drag.power < 0.08) return;
+
+  const sp = getShotParams(game.drag.power, game.drag.angle, game.club);
+  game.ball.vx = sp.vx;
+  game.ball.vy = sp.vy;
+  game.ball.vz = sp.vz;
+  game.ball.z = 1;
+  game.ball.bounces = 0;
+  game.ball.wallHit = false;
+  game.ball.trail = [];
+
+  game.phase = "flight";
+  playSound("hit");
+  spawnParticles(game.ball.x, game.ball.y, "#e2e8f0", 8, 2.2);
+}
+
+function stepPhysics() {
+  for (let i = game.particles.length - 1; i >= 0; i--) {
+    const p = game.particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= p.decay;
+    if (p.life <= 0) game.particles.splice(i, 1);
+  }
+
+  if (game.phase !== "flight") return;
+
+  const st = game.stage;
+  const b = game.ball;
+  const dt = game.slowMo;
+  const windFactor = game.club === "wedge" ? 0.0058 : 0.0036;
+
+  if (Math.hypot(b.vx, b.vy) > 0.25) {
+    b.trail.push({ x: b.x, y: b.y, z: b.z });
+    if (b.trail.length > 26) b.trail.shift();
+  }
+
+  if (b.z > 0 || b.vz > 0) {
+    b.vx += st.wind.x * windFactor * dt;
+    b.vy += st.wind.y * windFactor * dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.z += b.vz * dt;
+    b.vz -= 0.22 * dt;
+
+    if (b.z < 20) checkWallCollisions(b, st);
+
+    if (b.z <= 0) {
+      b.z = 0;
+      const distCup = Math.hypot(b.x - st.cup.x, b.y - st.cup.y);
+      if (b.bounces === 0 && distCup <= CUP_R + 3.5) {
+        completeStage("direct_ace", 0);
+        return;
+      }
+
+      const surf = getSurface(b.x, b.y, st);
+      if (surf === "water") {
+        playSound("water");
+        spawnParticles(b.x, b.y, "#38bdf8", 22, 3.6);
+        completeStage("water", 99);
+        return;
+      }
+
+      b.bounces += 1;
+      playSound("bounce");
+
+      if (surf === "bunker") {
+        spawnParticles(b.x, b.y, "#fde68a", 14, 2.5);
+        b.vx *= 0.36; b.vy *= 0.36; b.vz = Math.abs(b.vz) * 0.14;
+      } else if (game.club === "wedge") {
+        b.vx *= 0.44; b.vy *= 0.44; b.vz = Math.abs(b.vz) * 0.24;
+      } else {
+        b.vx *= 0.68; b.vy *= 0.68; b.vz = Math.abs(b.vz) * 0.34;
+      }
+      if (b.vz < 0.7) b.vz = 0;
+    }
+  } else {
+    const surf = getSurface(b.x, b.y, st);
+    if (surf === "water") {
+      playSound("water");
+      spawnParticles(b.x, b.y, "#38bdf8", 20, 3.2);
+      completeStage("water", 99);
+      return;
+    }
+
+    if (surf === "green") {
+      b.vx += st.slope.x * dt;
+      b.vy += st.slope.y * dt;
+    }
+
+    // カップ付近の気持ちいい吸い込みアシスト
+    const distCupPre = Math.hypot(b.x - st.cup.x, b.y - st.cup.y);
+    const spdPre = Math.hypot(b.vx, b.vy);
+    if (distCupPre < CUP_R * 1.9 && spdPre < 3.4) {
+      const pull = 0.085 * dt;
+      const angToCup = Math.atan2(st.cup.y - b.y, st.cup.x - b.x);
+      b.vx += Math.cos(angToCup) * pull;
+      b.vy += Math.sin(angToCup) * pull;
+    }
+
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+
+    checkWallCollisions(b, st);
+
+    if (b.x < 10) { b.x = 10; b.vx = Math.abs(b.vx) * 0.5; }
+    if (b.x > WORLD_W - 10) { b.x = WORLD_W - 10; b.vx = -Math.abs(b.vx) * 0.5; }
+    if (b.y < 10) { b.y = 10; b.vy = Math.abs(b.vy) * 0.5; }
+    if (b.y > WORLD_H - 10) { b.y = WORLD_H - 10; b.vy = -Math.abs(b.vy) * 0.5; }
+
+    let friction = 0.964;
+    if (surf === "green") friction = 0.972;
+    else if (surf === "bunker") friction = 0.87;
+    else if (surf === "rough") friction = 0.92;
+
+    b.vx *= Math.pow(friction, dt);
+    b.vy *= Math.pow(friction, dt);
+
+    const spd = Math.hypot(b.vx, b.vy);
+    const distCup = Math.hypot(b.x - st.cup.x, b.y - st.cup.y);
+
+    if (distCup < 40 && spd > 0.12 && spd < 3.8) {
+      game.slowMo = 0.48;
+    } else {
+      game.slowMo = 1.0;
+    }
+
+    // カップイン判定（やさしめ許容速度）
+    if (distCup <= CUP_R) {
+      if (spd <= 5.4) {
+        completeStage(b.wallHit ? "bank_ace" : "ace", 0);
+        return;
+      } else {
+        const ang = Math.atan2(b.y - st.cup.y, b.x - st.cup.x) + (Math.random() > 0.5 ? 0.45 : -0.45);
+        b.vx = Math.cos(ang) * spd * 0.5;
+        b.vy = Math.sin(ang) * spd * 0.5;
+        showBanner("LIP OUT!", "少し強すぎて縁に弾かれた！", false);
+      }
+    }
+
+    if (spd < 0.06) {
+      b.vx = 0; b.vy = 0;
+      const distM = +(distCup * 0.042).toFixed(2);
+      completeStage(surf, distM);
+    }
+  }
+}
+
+function checkWallCollisions(b, st) {
+  for (const w of st.walls) {
+    const cx = Math.max(w.x, Math.min(b.x, w.x + w.w));
+    const cy = Math.max(w.y, Math.min(b.y, w.y + w.h));
+    const dx = b.x - cx;
+    const dy = b.y - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist < BALL_R) {
+      b.wallHit = true;
+      playSound("wall");
+      spawnParticles(cx, cy, "#cbd5e1", 10, 2.5);
+      if (Math.abs(dx) > Math.abs(dy)) {
+        b.vx = -b.vx * 0.72;
+        b.x = cx + (dx >= 0 ? BALL_R : -BALL_R);
+      } else {
+        b.vy = -b.vy * 0.72;
+        b.y = cy + (dy >= 0 ? BALL_R : -BALL_R);
+      }
+    }
+  }
+}
+
+/* =========================================================================
+   成功・失敗（3ライフ判定）
+   ========================================================================= */
+function completeStage(outcome, distM) {
+  game.phase = "done";
+  game.slowMo = 1.0;
+  const st = game.stage;
+
+  let isSuccess = false;
+  let isAce = false;
+  let lifeHealed = false;
+  let title = "";
+  let distText = `ピンまで ${distM.toFixed(2)}m`;
+  let basePts = 0;
+
+  if (outcome === "direct_ace" || outcome === "bank_ace" || outcome === "ace") {
+    isSuccess = true;
+    isAce = true;
+    game.aces += 1;
+    game.bestDistM = 0;
+    game.ball.x = st.cup.x;
+    game.ball.y = st.cup.y;
+
+    if (game.lives < MAX_LIVES) {
+      game.lives += 1;
+      lifeHealed = true;
+    }
+
+    if (outcome === "direct_ace") {
+      title = "⚡ DIRECT ACE!!";
+      distText = lifeHealed ? "スラムダンク！ライフ1回復❤️" : "ノーバウンド・スラムダンク！";
+      basePts = 3000;
+    } else if (outcome === "bank_ace") {
+      title = "💎 BANK ACE!!";
+      distText = lifeHealed ? "壁バウンドエース！ライフ1回復❤️" : "岩壁跳ね返りの奇跡！";
+      basePts = 2800;
+    } else {
+      title = "⛳ HOLE IN ONE!!";
+      distText = lifeHealed ? "カップイン！ライフ1回復❤️" : "完璧な1打でカップイン！";
+      basePts = 2000;
+    }
+  } else if (outcome === "green") {
+    isSuccess = true;
+    if (distM < game.bestDistM) game.bestDistM = distM;
+    if (distM <= 0.8) {
+      title = "🔥 SUPER NEAR PIN!";
+      basePts = Math.round(1450 - distM * 280);
+    } else if (distM <= 1.8) {
+      title = "✨ NICE ON!";
+      basePts = Math.round(1150 - distM * 180);
+    } else {
+      title = "🟢 GREEN ON!";
+      basePts = Math.round(Math.max(400, 880 - distM * 95));
+    }
+  } else {
+    // グリーン外（フェアウェイ・ラフ・バンカー・池）は失敗でライフ-1
+    isSuccess = false;
+    game.lives -= 1;
+    game.combo = 0;
+    basePts = 0;
+
+    if (outcome === "water") {
+      title = "💧 WATER HAZARD";
+      distText = "池ポチャ（ライフ -1）";
+    } else if (outcome === "bunker") {
+      title = "🏜️ BUNKER MISS";
+      distText = `グリーン外・バンカー（ライフ -1）`;
+    } else {
+      title = "❌ OFF GREEN";
+      distText = `グリーンに乗らず（ライフ -1）`;
+    }
+  }
+
+  let earnedPts = 0;
+  if (isSuccess) {
+    game.combo += 1;
+    if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+    earnedPts = Math.round(basePts * getComboMult());
+    game.totalScore += earnedPts;
+  }
+
+  updateHud();
+
+  if (isAce) {
+    triggerAceFX(title, `+${earnedPts.toLocaleString()} pt`);
+  } else if (isSuccess) {
+    playSound("clear");
+    showBanner(title, `+${earnedPts.toLocaleString()} pt`, false);
+  } else {
+    playSound("miss");
+    triggerMissFX();
+    showBanner(title, `残りライフ ${renderLivesStr(game.lives)}`, true);
+  }
+
+  const isGameOver = game.lives <= 0;
+
+  setTimeout(() => {
+    if (isGameOver) {
+      showGameOver();
+      return;
+    }
+    el.holeCard.classList.toggle("miss", !isSuccess);
+    el.hcBadge.textContent = isSuccess ? `STAGE ${game.stageNum} CLEAR` : `STAGE ${game.stageNum} MISS`;
+    el.hcTitle.textContent = title;
+    el.hcDist.textContent = distText;
+    el.hcPts.textContent = isSuccess ? `+${earnedPts.toLocaleString()} pt` : "0 pt（コンボリセット）";
+    el.hcPts.style.color = isSuccess ? "var(--emerald)" : "var(--danger)";
+    el.hcLife.textContent = renderLivesStr(game.lives);
+    el.btnNextHole.textContent = `STAGE ${game.stageNum + 1} へ →`;
+    el.holeOverlay.classList.remove("hidden");
+  }, isAce ? 1000 : 620);
+}
+
+function triggerAceFX(main, sub) {
+  playSound("cup");
+  const st = game.stage;
+  spawnParticles(st.cup.x, st.cup.y, "#fbbf24", 28, 4.2);
+  spawnParticles(st.cup.x, st.cup.y, "#34d399", 18, 3.2);
+  el.aceFlash.classList.remove("active");
+  void el.aceFlash.offsetWidth;
+  el.aceFlash.classList.add("active");
+  showBanner(main, sub, false);
+}
+
+function triggerMissFX() {
+  el.missFlash.classList.remove("active");
+  void el.missFlash.offsetWidth;
+  el.missFlash.classList.add("active");
+}
+
+function showGameOver() {
+  el.holeOverlay.classList.add("hidden");
+  const isNewRecord = game.totalScore > save.bestScore && game.totalScore > 0;
+  if (isNewRecord) save.bestScore = game.totalScore;
+  save.totalAces += game.aces;
+  writeSave(save);
+
+  let rank = "NIGHT ROOKIE";
+  let topPct = "上位 68.0%";
+  if (game.totalScore >= 30000) {
+    rank = "👑 OLYMPUS LEGEND"; topPct = "上位 0.3%";
+  } else if (game.totalScore >= 20000) {
+    rank = "🏆 MASTER TOUR PRO"; topPct = "上位 2.4%";
+  } else if (game.totalScore >= 12000) {
+    rank = "⚡ ACE HUNTER"; topPct = "上位 9.5%";
+  } else if (game.totalScore >= 6500) {
+    rank = "🎯 SINGLE PLAYER"; topPct = "上位 26.0%";
+  } else if (game.totalScore >= 3000) {
+    rank = "🌿 WEEKEND GOLFER"; topPct = "上位 48.0%";
+  }
+
+  el.newRecordPill.classList.toggle("show", isNewRecord);
+  el.finalTopPct.textContent = topPct;
+  el.finalRankTitle.textContent = rank;
+  el.finalScore.textContent = `${game.totalScore.toLocaleString()} pt`;
+  el.fStage.textContent = `STAGE ${game.stageNum}`;
+  el.fAces.textContent = `${game.aces}回`;
+  el.fCombo.textContent = `${game.maxCombo}連続`;
+  el.fBestDist.textContent = game.bestDistM === Infinity ? "---" : `${game.bestDistM.toFixed(2)}m`;
+
+  el.finalModal.classList.remove("hidden");
+  el.finalModal.scrollTop = 0;
+}
+
+/* =========================================================================
+   描画ループ
+   ========================================================================= */
+function draw() {
+  game.animTime += 0.03;
+  ctx.clearRect(0, 0, view.cw, view.ch);
+
+  ctx.save();
+  ctx.translate(view.ox, view.oy);
+  ctx.scale(view.scale, view.scale);
+
+  const st = game.stage;
+  if (!st) { ctx.restore(); return; }
+
+  // ラフ＆フェアウェイ
+  ctx.fillStyle = "#081c18";
+  ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+  ctx.fillStyle = "#0d2b23";
+  ctx.beginPath();
+  ctx.roundRect(22, 18, WORLD_W - 44, WORLD_H - 30, 26);
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(22, 18, WORLD_W - 44, WORLD_H - 30, 26);
+  ctx.clip();
+  ctx.fillStyle = "rgba(16, 185, 129, 0.05)";
+  for (let y = 0; y < WORLD_H; y += 36) ctx.fillRect(0, y, WORLD_W, 18);
+  ctx.restore();
+
+  // 池
+  for (const w of st.waters) {
+    const grad = ctx.createRadialGradient(w.x, w.y, 10, w.x, w.y, Math.max(w.rx, w.ry));
+    grad.addColorStop(0, "#0c4a6e");
+    grad.addColorStop(1, "#082f49");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(w.x, w.y, w.rx, w.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // バンカー
+  for (const bk of st.bunkers) {
+    ctx.fillStyle = "#bfa065";
+    ctx.beginPath();
+    ctx.ellipse(bk.x, bk.y, bk.rx, bk.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(254, 243, 199, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // グリーン（クリアエリアなので輪郭を明るく分かりやすく）
+  const g = st.green;
+  const gGrad = ctx.createRadialGradient(g.x, g.y, 8, g.x, g.y, Math.max(g.rx, g.ry));
+  gGrad.addColorStop(0, "#10b981");
+  gGrad.addColorStop(1, "#047857");
+  ctx.fillStyle = gGrad;
+  ctx.beginPath();
+  ctx.ellipse(g.x, g.y, g.rx, g.ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(167, 243, 208, 0.72)";
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+
+  // 傾斜矢印
+  const slopeMag = Math.hypot(st.slope.x, st.slope.y);
+  if (slopeMag > 0.004) {
+    const sAng = Math.atan2(st.slope.y, st.slope.x);
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(g.x, g.y, g.rx - 8, g.ry - 8, 0, 0, Math.PI * 2);
+    ctx.clip();
+    const shift = (game.animTime * 16) % 28;
+    ctx.strokeStyle = "rgba(254, 240, 138, 0.34)";
+    ctx.lineWidth = 1.6;
+    for (let gx = g.x - g.rx; gx <= g.x + g.rx; gx += 32) {
+      for (let gy = g.y - g.ry; gy <= g.y + g.ry; gy += 32) {
+        const px = gx + Math.cos(sAng) * shift;
+        const py = gy + Math.sin(sAng) * shift;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(sAng);
+        ctx.beginPath();
+        ctx.moveTo(-4, -3);
+        ctx.lineTo(3, 0);
+        ctx.lineTo(-4, 3);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  // 岩壁
+  for (const w of st.walls) {
+    ctx.fillStyle = "#334155";
+    ctx.beginPath();
+    ctx.roundRect(w.x, w.y, w.w, w.h, 5);
+    ctx.fill();
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // ティーグラウンド
+  ctx.fillStyle = "rgba(52, 211, 153, 0.25)";
+  ctx.beginPath();
+  ctx.roundRect(st.tee.x - 24, st.tee.y - 10, 48, 20, 6);
+  ctx.fill();
+
+  // カップ＆旗
+  ctx.fillStyle = "#030712";
+  ctx.beginPath();
+  ctx.arc(st.cup.x, st.cup.y, CUP_R, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(254, 240, 138, 0.65)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.strokeStyle = "#f8fafc";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(st.cup.x, st.cup.y);
+  ctx.lineTo(st.cup.x, st.cup.y - 36);
+  ctx.stroke();
+
+  const wave = Math.sin(game.animTime * 4) * 3;
+  const flagDir = st.wind.x >= 0 ? 1 : -1;
+  ctx.fillStyle = "#f43f5e";
+  ctx.beginPath();
+  ctx.moveTo(st.cup.x, st.cup.y - 36);
+  ctx.lineTo(st.cup.x + flagDir * (19 + wave), st.cup.y - 29);
+  ctx.lineTo(st.cup.x, st.cup.y - 22);
+  ctx.closePath();
+  ctx.fill();
+
+  // 親切な予測弾道ガイド（エイム中）
+  if (game.phase === "aim" && game.drag.active && game.drag.power >= 0.08) {
+    const sim = simulateLandingHint(game.drag.power, game.drag.angle, game.club);
+    sim.pts.forEach((pt, idx) => {
+      const t = idx / Math.max(1, sim.pts.length);
+      ctx.fillStyle = `rgba(254, 240, 138, ${0.88 - t * 0.45})`;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 2.8 - t * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // 着地点目安リング
+    ctx.strokeStyle = "rgba(251, 191, 36, 0.72)";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(sim.landX, sim.landY, 10, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (game.phase === "aim") {
+    ctx.fillStyle = "rgba(248, 250, 252, 0.62)";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("▼ 下に引っ張ってグリーンを狙え ▼", WORLD_W / 2, WORLD_H - 18);
+  }
+
+  // ボール軌跡
+  const b = game.ball;
+  if (b.trail.length > 1) {
+    for (let i = 1; i < b.trail.length; i++) {
+      const t = i / b.trail.length;
+      ctx.strokeStyle = `rgba(254, 240, 138, ${t * 0.55})`;
+      ctx.lineWidth = 1.5 + t * 2.5;
+      ctx.beginPath();
+      ctx.moveTo(b.trail[i - 1].x, b.trail[i - 1].y - b.trail[i - 1].z * 0.6);
+      ctx.lineTo(b.trail[i].x, b.trail[i].y - b.trail[i].z * 0.6);
+      ctx.stroke();
+    }
+  }
+
+  // ボール影＆本体
+  const shadowScale = Math.max(0.45, 1 - b.z / 160);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.beginPath();
+  ctx.ellipse(b.x + 2 + b.z * 0.15, b.y + 3 + b.z * 0.08, BALL_R * shadowScale, BALL_R * 0.7 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const ballVisualR = BALL_R * (1 + b.z / 130);
+  const by = b.y - b.z * 0.65;
+  const bGrad = ctx.createRadialGradient(b.x - 1.5, by - 1.5, 1, b.x, by, ballVisualR);
+  bGrad.addColorStop(0, "#ffffff");
+  bGrad.addColorStop(1, "#cbd5e1");
+  ctx.fillStyle = bGrad;
+  ctx.beginPath();
+  ctx.arc(b.x, by, ballVisualR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // パーティクル
+  for (const p of game.particles) {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+function loop() {
+  stepPhysics();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================================
+   タッチ＆マウス引っ張り操作
+   ========================================================================= */
+const stageWrap = document.getElementById("stage-wrap");
+
+stageWrap.addEventListener("pointerdown", (e) => {
+  if (game.phase !== "aim") return;
+  ensureAudio();
+  game.drag.active = true;
+  game.drag.startX = e.clientX;
+  game.drag.startY = e.clientY;
+  game.drag.curX = e.clientX;
+  game.drag.curY = e.clientY;
+  game.drag.power = 0;
+  stageWrap.setPointerCapture(e.pointerId);
+});
+
+stageWrap.addEventListener("pointermove", (e) => {
+  if (!game.drag.active || game.phase !== "aim") return;
+  game.drag.curX = e.clientX;
+  game.drag.curY = e.clientY;
+
+  const dx = game.drag.startX - game.drag.curX;
+  const dy = game.drag.startY - game.drag.curY;
+  const dist = Math.hypot(dx, dy);
+  const maxPull = 155;
+
+  game.drag.power = Math.min(1, dist / maxPull);
+  if (dist > 6) game.drag.angle = Math.atan2(dy, dx);
+  el.powerVal.textContent = `${Math.round(game.drag.power * 100)}%`;
+});
+
+function endDrag() {
+  if (!game.drag.active) return;
+  game.drag.active = false;
+  if (game.phase === "aim" && game.drag.power >= 0.08) {
+    fireShot();
+  } else {
+    el.powerVal.textContent = "0%";
+  }
+}
+stageWrap.addEventListener("pointerup", endDrag);
+stageWrap.addEventListener("pointercancel", endDrag);
+
+/* =========================================================================
+   UIイベント
+   ========================================================================= */
+function startGame() {
+  game.lives = MAX_LIVES;
+  game.combo = 0;
+  game.maxCombo = 0;
+  game.totalScore = 0;
+  game.aces = 0;
+  game.bestDistM = Infinity;
+  el.startModal.classList.add("hidden");
+  el.finalModal.classList.add("hidden");
+  resizeCanvas();
+  setupStage(1);
+}
+
+document.getElementById("btn-start").addEventListener("click", startGame);
+document.getElementById("btn-replay").addEventListener("click", startGame);
+
+el.btnNextHole.addEventListener("click", () => {
+  setupStage(game.stageNum + 1);
+});
+
+el.clubIron.addEventListener("click", () => {
+  if (game.phase !== "aim") return;
+  game.club = "iron";
+  el.clubIron.classList.add("active");
+  el.clubWedge.classList.remove("active");
+});
+
+el.clubWedge.addEventListener("click", () => {
+  if (game.phase !== "aim") return;
+  game.club = "wedge";
+  el.clubWedge.classList.add("active");
+  el.clubIron.classList.remove("active");
+});
+
+el.btnMute.addEventListener("click", () => {
+  isMuted = !isMuted;
+  el.btnMute.textContent = isMuted ? "🔇" : "🔊";
+});
+
+document.getElementById("btn-share-x").addEventListener("click", () => {
+  const bestD = game.bestDistM === Infinity ? "---" : `${game.bestDistM.toFixed(2)}m`;
+  const text = [
+    `⛳ ONE SHOT ACE（3ライフ制）結果`,
+    `SCORE：${game.totalScore.toLocaleString()} pt（STAGE ${game.stageNum}）`,
+    `HOLE IN ONE：${game.aces}回 / 最大${game.maxCombo}連続 / ニアピン${bestD}`,
+    `称号：${el.finalRankTitle.textContent}`,
+    ``,
+    `#OneShotAce #JawkerSanGames`
+  ].join("\n");
+  const shareUrl = window.location.href.startsWith("http") ? window.location.href : "https://jawker-san.github.io/";
+  const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+});
+
+// 初期化
+el.startBestScore.textContent = save.bestScore.toLocaleString();
+el.startTotalAces.textContent = `${save.totalAces} 回`;
+resizeCanvas();
+setupStage(1);
+loop();
+</script>
+</body>
+</html>
